@@ -21,6 +21,11 @@ int mybot_ui_input_start(int (*prepare)(void), bool (*pressed)(void));
 int mybot_ui_input_attach(void **out_ctx, mybot_key_event_handler_t emit, void *user_data);
 void mybot_ui_input_destroy(void *ctx);
 
+/* Debounced AI button level (true = pressed). Any task. */
+bool mybot_ui_input_button_down(void);
+/* Tier 2 orchestrator only: emit one key event if the SDK state allows it. 0 if emitted. */
+int mybot_ui_input_emit(mybot_key_event_t event);
+
 /* LVGL owner only. PRESS requires a valid contact started after a clean release. */
 mybot_ui_touch_sample_t mybot_ui_input_touch_sample(bool valid, bool pressed);
 void mybot_ui_input_event(mybot_key_event_t event);

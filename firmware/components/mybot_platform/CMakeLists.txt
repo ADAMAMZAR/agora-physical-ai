@@ -111,6 +111,8 @@ idf_component_register(
         "src/services/announcement/embedded_pcm_assets.c"
         "src/services/audio/pcm_playback_buffer.c"
         "src/services/audio/nav_audio_out.c"
+        "src/services/nav/nav_tier2.c"
+        "src/drivers/camera/nav_camera_stub.c"
         ${MYBOT_PLATFORM_SOURCES}
         ${mybot_debug_sources}
     INCLUDE_DIRS "include"
@@ -133,6 +135,7 @@ idf_component_register(
         lvgl
         esp_lvgl_port
         nav_safety
+        nav_link
         ${MYBOT_PLATFORM_REQUIRES}
     EMBED_FILES ${MYBOT_EMBEDDED_AUDIO_ASSETS}
     REQUIRED_IDF_TARGETS esp32s31

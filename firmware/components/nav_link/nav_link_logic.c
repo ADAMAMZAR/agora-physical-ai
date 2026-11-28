@@ -20,38 +20,54 @@ uint32_t nav_backoff_next_ms(uint32_t prev_ms) {
     return prev_ms >= 15000 ? 30000 : prev_ms * 2;
 }
 
-int nav_json_get_string(const char *json, const char *key, char *out, size_t cap) {
-    if (!json || !key || !out || cap == 0) return -1;
-    out[0] = '\0';
+/* Points just past `"key":` with whitespace skipped, or NULL. Key text used as a value is skipped. */
+static const char *json_value(const char *json, const char *key) {
     size_t klen = strlen(key);
     for (const char *p = json; (p = strchr(p, '"')) != NULL; ++p) {
         if (strncmp(p + 1, key, klen) || p[1 + klen] != '"') continue;
         const char *v = p + 2 + klen;
         while (*v == ' ' || *v == '\t' || *v == '\n' || *v == '\r') ++v;
-        if (*v != ':') continue; /* the key text appeared as a value, keep looking */
+        if (*v != ':') continue;
         ++v;
         while (*v == ' ' || *v == '\t' || *v == '\n' || *v == '\r') ++v;
-        if (*v != '"') return -1;
-        size_t n = 0;
-        for (++v; *v && *v != '"'; ++v) {
-            if (*v == '\\') {
-                ++v;
-                if (*v != '"' && *v != '\\' && *v != '/') return -1; /* tokens never need \uXXXX */
-            }
-            if (n + 1 >= cap) {
-                out[0] = '\0';
-                return -1;
-            }
-            out[n++] = *v;
+        return v;
+    }
+    return NULL;
+}
+
+int nav_json_get_string(const char *json, const char *key, char *out, size_t cap) {
+    if (!json || !key || !out || cap == 0) return -1;
+    out[0] = '\0';
+    const char *v = json_value(json, key);
+    if (!v || *v != '"') return -1;
+    size_t n = 0;
+    for (++v; *v && *v != '"'; ++v) {
+        if (*v == '\\') {
+            ++v;
+            if (*v != '"' && *v != '\\' && *v != '/') return -1; /* tokens never need \uXXXX */
         }
-        if (*v != '"') {
+        if (n + 1 >= cap) {
             out[0] = '\0';
             return -1;
         }
-        out[n] = '\0';
-        return (int)n;
+        out[n++] = *v;
     }
-    return -1;
+    if (*v != '"') {
+        out[0] = '\0';
+        return -1;
+    }
+    out[n] = '\0';
+    return (int)n;
+}
+
+int nav_json_get_uint(const char *json, const char *key, uint32_t *out) {
+    const char *v = json && key ? json_value(json, key) : NULL;
+    if (!v || *v < '0' || *v > '9') return -1;
+    uint64_t n = 0;
+    for (; *v >= '0' && *v <= '9'; ++v)
+        if ((n = n * 10 + (uint64_t)(*v - '0')) > UINT32_MAX) return -1;
+    *out = (uint32_t)n;
+    return 0;
 }
 
 bool nav_event_name_ok(const char *name) {
@@ -81,6 +97,24 @@ int nav_build_telemetry_json(const nav_telemetry_t *t, char *out, size_t cap) {
 int nav_build_session_request_json(const char *device_id, const char *fw, char *out, size_t cap) {
     return fits(snprintf(out, cap, "{\"device_id\":\"%s\",\"firmware_version\":\"%s\"}", device_id, fw),
                 cap);
+}
+
+#define FIELD(name) "--%s\r\nContent-Disposition: form-data; name=\"" name "\"\r\n\r\n"
+int nav_build_multipart_head(const char *boundary, const char *session_id, int32_t distance_cm,
+                             const char *trigger, uint32_t captured_at_ms, char *out, size_t cap) {
+    return fits(snprintf(out, cap,
+                         FIELD("session_id") "%s\r\n" FIELD("distance_cm") "%ld\r\n" FIELD("trigger")
+                             "%s\r\n" FIELD("captured_at_ms") "%lu\r\n"
+                             "--%s\r\nContent-Disposition: form-data; name=\"frame\"; "
+                             "filename=\"frame.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n",
+                         boundary, session_id, boundary, (long)distance_cm, boundary, trigger,
+                         boundary, (unsigned long)captured_at_ms, boundary),
+                cap);
+}
+#undef FIELD
+
+int nav_build_multipart_tail(const char *boundary, char *out, size_t cap) {
+    return fits(snprintf(out, cap, "\r\n--%s--\r\n", boundary), cap);
 }
 
 bool nav_event_push(nav_event_ring_t *r, const char *name) {

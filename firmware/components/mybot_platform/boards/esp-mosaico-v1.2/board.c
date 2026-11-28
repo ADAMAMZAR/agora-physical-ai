@@ -8,6 +8,7 @@
 #include "network/wifi_control.h"
 #include "usb/mosaico_usb_audio.h"
 #include "audio/nav_audio_out.h"
+#include "nav/nav_tier2.h"
 #include "tier1.h"
 #include "esp_log.h"
 
@@ -58,6 +59,8 @@ static int prepare(void) {
         s_display = NULL;
         return -1;
     }
+    if (nav_tier2_start() < 0) /* after keys: reads the debounced AI button */
+        ESP_LOGE("mosaico", "event=tier2 result=unavailable");
     ESP_LOGI("mosaico", "event=board_ready audio_bus=i2s_stereo video=disabled");
     s_prepared = true;
     return 0;

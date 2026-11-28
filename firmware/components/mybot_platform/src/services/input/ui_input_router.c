@@ -36,6 +36,7 @@ typedef enum {
     TOUCH_DOWN,
 } touch_contact_t;
 static touch_contact_t s_touch_contact;
+static bool s_button_down; /* debounced AI button level, read by the Tier 2 trigger engine */
 static uint32_t s_touch_gesture;
 static uint32_t s_touch_click;
 
@@ -155,7 +156,10 @@ static void dispatch_touch(void) {
     uint32_t pending = __atomic_exchange_n(&s_touch_pending, 0, __ATOMIC_ACQ_REL);
     mybot_key_event_t event = (mybot_key_event_t)((pending & 15U) - 1U);
     mybot_state_t state = mybot_get_state();
-    if (pending && s_emit && (pending >> 9) == __atomic_load_n(&s_epoch, __ATOMIC_ACQUIRE) &&
+    /* CONTRACTS §5.3: only the Tier 2 trigger engine starts or stops conversations. */
+    bool conversation = event == MYBOT_KEY_EVENT_CONVERSATION_START ||
+                        event == MYBOT_KEY_EVENT_CONVERSATION_STOP;
+    if (pending && s_emit && !conversation && (pending >> 9) == __atomic_load_n(&s_epoch, __ATOMIC_ACQUIRE) &&
         event_matches_gesture(event, pending, state))
         s_emit(event, s_user);
     xSemaphoreGive(s_callback_lock);
@@ -187,6 +191,7 @@ static void key_task(void *arg) {
                 provisioning_sent = false;
                 factory_reset_sent = false;
             }
+            __atomic_store_n(&s_button_down, stable, __ATOMIC_RELEASE);
         }
         if (stable && !provisioning_sent && now - pressed_at >= PROVISION_HOLD_MS) {
             provisioning_sent = true;
@@ -199,6 +204,21 @@ static void key_task(void *arg) {
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     }
+}
+
+bool mybot_ui_input_button_down(void) {
+    return __atomic_load_n(&s_button_down, __ATOMIC_ACQUIRE);
+}
+
+int mybot_ui_input_emit(mybot_key_event_t event) {
+    if (!s_callback_lock)
+        return -1;
+    xSemaphoreTake(s_callback_lock, portMAX_DELAY);
+    bool ok = s_emit && event_allowed(event, mybot_get_state());
+    if (ok)
+        s_emit(event, s_user);
+    xSemaphoreGive(s_callback_lock);
+    return ok ? 0 : -1;
 }
 
 int mybot_ui_input_start(int (*prepare)(void), bool (*pressed)(void)) {

@@ -28,6 +28,8 @@ uint32_t nav_backoff_next_ms(uint32_t prev_ms);
 /* Extract a JSON string value for a top-level-or-nested "key". Handles \" and \\ escapes.
  * Returns length, or -1 if missing / not a string / does not fit (out stays NUL-terminated). */
 int nav_json_get_string(const char *json, const char *key, char *out, size_t cap);
+/* Non-negative integer for "key". 0 on success, -1 if missing / not a number / > UINT32_MAX. */
+int nav_json_get_uint(const char *json, const char *key, uint32_t *out);
 
 /* Event names are fixed identifiers; anything outside [A-Za-z0-9_:.-] or > 47 chars is rejected. */
 bool nav_event_name_ok(const char *name);
@@ -57,5 +59,10 @@ typedef struct {
 
 bool nav_event_push(nav_event_ring_t *r, const char *name); /* false if name invalid */
 bool nav_event_pop(nav_event_ring_t *r, char *out);          /* out: NAV_EVENT_MAX bytes */
+
+/* multipart/form-data for /vision/analyze (CONTRACTS §4.2): head, JPEG bytes, tail. */
+int nav_build_multipart_head(const char *boundary, const char *session_id, int32_t distance_cm,
+                             const char *trigger, uint32_t captured_at_ms, char *out, size_t cap);
+int nav_build_multipart_tail(const char *boundary, char *out, size_t cap);
 
 #endif /* NAV_LINK_LOGIC_H_ */

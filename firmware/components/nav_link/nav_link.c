@@ -22,6 +22,7 @@
 #define TELEMETRY_MS 250
 #define TELEMETRY_TIMEOUT_MS 500
 #define SESSION_TIMEOUT_MS 5000
+#define ANALYZE_TIMEOUT_MS 6000
 #define STACK (8 * 1024) /* TLS handshake */
 #define PRIORITY 2       /* below audio, SDK and Tier 1 */
 #define ID_MAX 64
@@ -146,6 +147,57 @@ static bool start_session(void) {
         ESP_LOGI(TAG, "event=session result=ok session=%s", id);
     }
     return ok;
+}
+
+int nav_link_analyze(const uint8_t *jpeg, size_t len, int32_t distance_cm, const char *trigger,
+                     uint32_t captured_at_ms, uint32_t *retry_after_ms) {
+    /* ponytail: fixed boundary; a JPEG containing this exact line is vanishingly unlikely. */
+    static const char boundary[] = "navframe-7d1c3a9e5b20f4";
+    char id[ID_MAX], token[TOKEN_MAX], auth[TOKEN_MAX + 8], head[512], tail[48], resp[1024];
+    if (retry_after_ms)
+        *retry_after_ms = 0;
+    if (!jpeg || !len || !nav_link_session(id, sizeof id, token, sizeof token))
+        return -1;
+    int head_len = nav_build_multipart_head(boundary, id, distance_cm, trigger, captured_at_ms,
+                                            head, sizeof head);
+    int tail_len = nav_build_multipart_tail(boundary, tail, sizeof tail);
+    esp_http_client_handle_t c = client("/api/v1/vision/analyze", ANALYZE_TIMEOUT_MS);
+    if (head_len < 0 || tail_len < 0 || !c) {
+        if (c)
+            esp_http_client_cleanup(c);
+        return -1;
+    }
+    char content_type[64];
+    snprintf(content_type, sizeof content_type, "multipart/form-data; boundary=%s", boundary);
+    snprintf(auth, sizeof auth, "Bearer %s", token);
+    esp_http_client_set_header(c, "Content-Type", content_type);
+    esp_http_client_set_header(c, "Authorization", auth);
+
+    int status = -1;
+    if (esp_http_client_open(c, head_len + (int)len + tail_len) == ESP_OK &&
+        esp_http_client_write(c, head, head_len) == head_len &&
+        esp_http_client_write(c, (const char *)jpeg, (int)len) == (int)len &&
+        esp_http_client_write(c, tail, tail_len) == tail_len &&
+        esp_http_client_fetch_headers(c) >= 0) {
+        status = esp_http_client_get_status_code(c);
+        int n = esp_http_client_read_response(c, resp, sizeof resp - 1);
+        resp[n > 0 ? n : 0] = '\0';
+    }
+    esp_http_client_cleanup(c);
+
+    if (status == 200) {
+        char hazard[32] = "", capture[48] = "";
+        (void)nav_json_get_string(resp, "hazard_type", hazard, sizeof hazard);
+        (void)nav_json_get_string(resp, "capture_id", capture, sizeof capture);
+        ESP_LOGI(TAG, "event=analyze status=200 capture=%s hazard=%s", capture, hazard);
+    } else {
+        if (status == 401)
+            drop_session(); /* next telemetry tick starts a new one; this capture is not retried */
+        if (status == 429 && retry_after_ms)
+            (void)nav_json_get_uint(resp, "retry_after_ms", retry_after_ms);
+        ESP_LOGW(TAG, "event=analyze status=%d", status);
+    }
+    return status;
 }
 
 static void task(void *arg) {

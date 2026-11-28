@@ -1,4 +1,5 @@
 import { LiveMonitor } from "./components/LiveMonitor";
+import { TranscriptPanel } from "./components/TranscriptPanel";
 import { useDemoStream } from "./hooks/useDemoStream";
 
 export default function App() {
@@ -27,13 +28,20 @@ export default function App() {
           </div>
         </header>
 
-        <LiveMonitor
-          state={state}
-          status={status}
-          isMock={isMock}
-          apiBase={apiBase}
-          demoKey={demoKey}
-        />
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <LiveMonitor
+              state={state}
+              status={status}
+              isMock={isMock}
+              apiBase={apiBase}
+              demoKey={demoKey}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <TranscriptPanel entries={state.transcript} />
+          </div>
+        </div>
       </div>
     </main>
   );

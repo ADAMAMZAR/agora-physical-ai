@@ -1,0 +1,14 @@
+name: host-tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  firmware-host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Our own nav_* suites. Add a line per new suite.
+      - run: sh firmware/tests/trigger_engine/run.sh

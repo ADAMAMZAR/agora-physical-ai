@@ -3,6 +3,7 @@
 #include "audio/codec_audio.h"
 #include "board_config.h"
 #include "beep.h"
+#include "tier1.h"
 
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -25,7 +26,11 @@ static int64_t s_sdk_last_write_us;
 static const int16_t s_silence[FEED_FRAMES];
 
 static void mix(int16_t *interleaved, size_t frames, unsigned slots) {
-    beep_mix(beep_global(), interleaved, frames, slots);
+    beep_t *b = beep_global();
+    uint32_t before = atomic_load(&b->starts);
+    beep_mix(b, interleaved, frames, slots);
+    if (atomic_load(&b->starts) != before)
+        tier1_note_beep_started(); /* block start time; within 15 ms of the first sample */
 }
 
 static bool sdk_feeding(void) {

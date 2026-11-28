@@ -35,6 +35,7 @@ typedef struct {
     uint32_t rate;
     _Atomic uint32_t interval_ms; /* parking pattern request */
     _Atomic uint32_t tone_req;    /* beep_tone_t request, consumed by beep_mix */
+    _Atomic uint32_t starts;      /* parking beeps started (rising from silence); for latency */
 
     /* sink-task state */
     uint32_t since_start; /* samples since current parking beep started */

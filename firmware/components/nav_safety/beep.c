@@ -103,6 +103,7 @@ void beep_mix(beep_t *b, int16_t *pcm, size_t frames, size_t stride) {
             park_target = b->since_start < len ? GAIN_ONE : 0;
             b->since_start++;
         }
+        if (park_target && !b->park_gain) atomic_fetch_add(&b->starts, 1);
         b->park_gain = approach(b->park_gain, park_target, fstep);
         int32_t sample = b->park_gain ? osc(&b->park_phase, park_step, b->park_gain) : 0;
         if (!b->park_gain) b->park_phase = 0;

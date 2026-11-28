@@ -1,0 +1,107 @@
+menu "mybot"
+
+    config MYBOT_PSRAM_ALLOCATIONS
+        bool
+        default y
+        depends on SPIRAM && (SPIRAM_USE_CAPS_ALLOC || SPIRAM_USE_MALLOC)
+        select FREERTOS_TASK_CREATE_ALLOW_EXT_MEM
+        select NVS_ALLOCATE_CACHE_IN_SPIRAM
+        help
+            Platform data and worker stacks use PSRAM. Keep kernel objects,
+            hardware DMA buffers and flash-writing task stacks in internal RAM.
+
+    choice MYBOT_LANGUAGE
+        prompt "Product language"
+        default MYBOT_LANGUAGE_ZH_CN
+
+        config MYBOT_LANGUAGE_ZH_CN
+            bool "Chinese (zh-CN)"
+
+        config MYBOT_LANGUAGE_EN_US
+            bool "English (en-US)"
+    endchoice
+
+    config MYBOT_LANGUAGE_TAG
+        string
+        default "en-US" if MYBOT_LANGUAGE_EN_US
+        default "zh-CN"
+
+    config MYBOT_SERVER_BASE
+        string
+        default "https://mybot.sh3t.agoralab.co/api"
+
+    config MYBOT_SOURCE_LANGUAGE
+        string "Initial source language"
+        default "zh-CN"
+
+    config MYBOT_TARGET_LANGUAGE
+        string "Initial translated-output language"
+        default "en-US"
+
+    choice MYBOT_AUDIO_PTIME
+        prompt "Audio packet duration"
+        default MYBOT_AUDIO_PTIME_60
+
+        help
+            The bundled ESP32-S31 Agora RTSA package uses 60 ms audio frames.
+            Other packet durations require a deliberately supplied matching package.
+
+        config MYBOT_AUDIO_PTIME_60
+            bool "60 ms"
+    endchoice
+
+    config MYBOT_AUDIO_PTIME_MS
+        int
+        default 60 if MYBOT_AUDIO_PTIME_60
+
+    choice MYBOT_AEC_MODE
+        prompt "Echo cancellation"
+        default MYBOT_LOCAL_AEC
+
+        config MYBOT_LOCAL_AEC
+            bool "Local software AEC (ESP-SR)"
+            help
+                Capture the ES8311 microphone and synchronized DAC reference,
+                run ESP-SR full-duplex AEC in the platform audio adapter, and
+                upload the cleaned mono microphone signal. Cloud AEC remains
+                available as an alternative but is not combined with local AEC.
+
+        config MYBOT_CLOUD_AEC
+            bool "Cloud AEC"
+            help
+                Upload the existing interleaved microphone/playback-reference
+                format for server-side echo cancellation.
+
+        config MYBOT_AEC_DISABLED
+            bool "Disable AEC"
+            help
+                Diagnostic mode. Upload raw microphone PCM without local or
+                cloud echo cancellation.
+    endchoice
+
+    config MYBOT_AI_QOS
+        bool "Enable Agora AI QoS"
+        default n
+
+    config MYBOT_FAST_SEND_MULTIPLIER
+        int "Agora fast-send multiplier"
+        range 1 5
+        default 3
+
+    config MYBOT_DEBUG_RESOURCE_MONITOR
+        bool "Enable debug CPU and memory monitor"
+        default n
+        depends on !FREERTOS_SMP
+        select FREERTOS_GENERATE_RUN_TIME_STATS
+        help
+            Log per-core busy time estimated from idle runtime deltas and heap
+            statistics using a low-priority task. Adds scheduler accounting and
+            serial logging overhead; intended for diagnostics only.
+
+    config MYBOT_DEBUG_RESOURCE_MONITOR_INTERVAL_MS
+        int "Resource monitor interval (ms)"
+        depends on MYBOT_DEBUG_RESOURCE_MONITOR
+        range 1000 60000
+        default 5000
+
+endmenu

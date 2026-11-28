@@ -1,0 +1,28 @@
+# Build output and local ESP-IDF config (firmware/.gitignore covers firmware-specific paths)
+build/
+sdkconfig
+sdkconfig.old
+sdkconfig.defaults.local
+managed_components/
+*.bin
+
+# Reference repos and large local material (deck is >100 MB, over GitHub's file limit)
+refs/
+*Workshop Slide Deck*.pdf
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node / Python
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

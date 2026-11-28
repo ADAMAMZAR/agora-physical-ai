@@ -1,0 +1,38 @@
+# ESP-IDF generated output and local configuration
+/build/
+/build-*/
+/releases/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+/.cache/
+compile_commands.json
+*.bin
+*.elf
+*.map
+*.o
+*.obj
+*.d
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+*.log
+*.tgz
+__pycache__/
+*.pyc
+
+# The user-approved pinned RTSA library is versioned source input.
+!components/mybot_stack/agora_rtc/lib/riscv32/libagora-rtc-sdk.a
+
+# Editors, OS files and local tooling
+.vscode/
+.idea/
+.DS_Store
+._*
+*.swp
+*.swx
+*.orig
+*.rej
+/skills/

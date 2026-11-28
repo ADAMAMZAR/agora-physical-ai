@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 
 from app.config import Settings, get_settings
 from app.errors import register_exception_handlers
+from app.routes.sessions import router as sessions_router
 from app.store import SessionStore
 
 
@@ -24,6 +25,7 @@ def create_app(
     app.state.store = resolved_store
 
     register_exception_handlers(app)
+    app.include_router(sessions_router)
 
     @app.get("/healthz")
     async def healthz(request: Request) -> dict[str, object]:

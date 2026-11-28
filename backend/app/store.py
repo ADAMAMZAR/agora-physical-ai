@@ -127,6 +127,20 @@ class SessionStore:
             return None
         return next(reversed(self._sessions.values()))
 
+    def latest_session_for_device(self, device_id: str) -> SessionRecord | None:
+        """Return the most recently created session for a given device_id."""
+        for record in reversed(list(self._sessions.values())):
+            if record.device_id == device_id:
+                return record
+        return None
+
+    def active_sessions(self, now: float | None = None) -> list[SessionRecord]:
+        """Return all non-expired sessions."""
+        current = time.monotonic() if now is None else now
+        return [
+            record for record in self._sessions.values() if current < record.expires_at
+        ]
+
     def record_capture(self, session_id: str, capture: CaptureRecord) -> None:
         """Set current_capture and append to bounded last-50 capture history."""
         session = self._sessions.get(session_id)

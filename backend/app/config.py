@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     tier2_cooldown_ms: int = 5000
     qa_window_ms: int = 10000
     max_captures_per_session: int = 50
+    sse_ping_interval_s: float = 15.0
+    telemetry_offline_timeout_s: float = 3.0
+    telemetry_watchdog_interval_s: float = 0.5
 
     @property
     def vision_configured(self) -> bool:

@@ -80,7 +80,7 @@ static void telemetry(void) {
     CHECK(nav_build_telemetry_json(&t, out, sizeof out) == (int)strlen(want) && !strcmp(out, want));
     t.event = "CAPTURE_TRIGGERED:dwell";
     CHECK(nav_build_telemetry_json(&t, out, sizeof out) > 0 &&
-          strstr(out, "\"event\":\"trigger:dwell\""));
+          strstr(out, "\"event\":\"CAPTURE_TRIGGERED:dwell\""));
     t.event = "in\"ject";
     CHECK(nav_build_telemetry_json(&t, out, sizeof out) > 0 && strstr(out, "\"event\":null"));
     t.state = (nav_state_t)99;

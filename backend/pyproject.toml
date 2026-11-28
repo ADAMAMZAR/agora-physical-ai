@@ -1,0 +1,22 @@
+[project]
+name = "agora-physical-ai-backend"
+version = "0.1.0"
+description = "FastAPI backend for the ESP32-S31 AI mobility assistant."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "pydantic-settings>=2.5.0",
+  "python-multipart>=0.0.12",
+  "uvicorn[standard]>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.27.0",
+  "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

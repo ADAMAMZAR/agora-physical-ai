@@ -94,9 +94,40 @@ static void telemetry(void) {
     CHECK(nav_build_session_request_json("ESP32-ab", "1.0", out, 10) == -1);
 }
 
+static void json_uint(void) {
+    uint32_t v = 7;
+    CHECK(nav_json_get_uint("{\"error\":\"COOLDOWN_ACTIVE\", \"retry_after_ms\": 3200}",
+                            "retry_after_ms", &v) == 0 &&
+          v == 3200);
+    CHECK(nav_json_get_uint("{\"retry_after_ms\":4294967295}", "retry_after_ms", &v) == 0 &&
+          v == UINT32_MAX);
+    v = 7;
+    CHECK(nav_json_get_uint("{\"retry_after_ms\":4294967296}", "retry_after_ms", &v) == -1);
+    CHECK(nav_json_get_uint("{\"retry_after_ms\":-1}", "retry_after_ms", &v) == -1);
+    CHECK(nav_json_get_uint("{\"retry_after_ms\":\"5\"}", "retry_after_ms", &v) == -1);
+    CHECK(nav_json_get_uint("{}", "retry_after_ms", &v) == -1 && v == 7);
+}
+
+static void multipart(void) {
+    char out[512];
+    const char *want = "--B\r\nContent-Disposition: form-data; name=\"session_id\"\r\n\r\ns-1\r\n"
+                       "--B\r\nContent-Disposition: form-data; name=\"distance_cm\"\r\n\r\n-1\r\n"
+                       "--B\r\nContent-Disposition: form-data; name=\"trigger\"\r\n\r\nbutton\r\n"
+                       "--B\r\nContent-Disposition: form-data; name=\"captured_at_ms\"\r\n\r\n42\r\n"
+                       "--B\r\nContent-Disposition: form-data; name=\"frame\"; "
+                       "filename=\"frame.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n";
+    CHECK(nav_build_multipart_head("B", "s-1", -1, "button", 42, out, sizeof out) ==
+              (int)strlen(want) &&
+          !strcmp(out, want));
+    CHECK(nav_build_multipart_head("B", "s-1", -1, "button", 42, out, 40) == -1);
+    CHECK(nav_build_multipart_tail("B", out, sizeof out) == 9 && !strcmp(out, "\r\n--B--\r\n"));
+}
+
 int main(void) {
     backoff();
     json();
+    json_uint();
+    multipart();
     events();
     telemetry();
     puts("nav_link_logic: all tests passed");

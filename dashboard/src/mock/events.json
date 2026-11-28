@@ -1,0 +1,141 @@
+[
+  {
+    "delayMs": 0,
+    "event": "snapshot",
+    "data": {
+      "session_id": "ses_01JDX0000000000000000000",
+      "device_id": "ESP32S31-0123456789ABCDEF01234567",
+      "online": true,
+      "distance_cm": 195,
+      "zone": "clear",
+      "state": "IDLE",
+      "agent": "none",
+      "last_capture": null,
+      "transcript": []
+    }
+  },
+  {
+    "delayMs": 350,
+    "event": "telemetry",
+    "data": {
+      "ts_ms": 123000,
+      "distance_cm": 125,
+      "zone": "hazard",
+      "state": "IDLE",
+      "agent": "none",
+      "rssi": -61
+    }
+  },
+  {
+    "delayMs": 500,
+    "event": "telemetry",
+    "data": {
+      "ts_ms": 123456,
+      "distance_cm": 87,
+      "zone": "hazard",
+      "state": "IDLE",
+      "agent": "none",
+      "rssi": -61
+    }
+  },
+  {
+    "delayMs": 550,
+    "event": "event",
+    "data": {
+      "ts_ms": 124000,
+      "name": "CAPTURE_TRIGGERED:dwell"
+    }
+  },
+  {
+    "delayMs": 250,
+    "event": "telemetry",
+    "data": {
+      "ts_ms": 124250,
+      "distance_cm": 87,
+      "zone": "hazard",
+      "state": "ANALYZING",
+      "agent": "thinking",
+      "rssi": -61
+    }
+  },
+  {
+    "delayMs": 700,
+    "event": "capture",
+    "data": {
+      "capture_id": "cap_01JDX0000000000000000000",
+      "image_url": "/api/v1/captures/cap_01JDX0000000000000000000.jpg",
+      "distance_cm": 87,
+      "trigger": "dwell",
+      "is_safe": false,
+      "hazard_type": "wet_floor_sign",
+      "suggested_direction": "right",
+      "spoken_summary": "Wet floor sign one meter ahead. Clear path two steps to your right.",
+      "latency_ms": 1240,
+      "created_at": "2026-11-28T05:00:00Z"
+    }
+  },
+  {
+    "delayMs": 200,
+    "event": "transcript",
+    "data": {
+      "capture_id": "cap_01JDX0000000000000000000",
+      "role": "assistant",
+      "text": "Wet floor sign one meter ahead. Clear path two steps to your right.",
+      "final": true,
+      "ts": "2026-11-28T05:00:01Z"
+    }
+  },
+  {
+    "delayMs": 600,
+    "event": "telemetry",
+    "data": {
+      "ts_ms": 125500,
+      "distance_cm": 87,
+      "zone": "hazard",
+      "state": "LISTENING_QA",
+      "agent": "listening",
+      "rssi": -61
+    }
+  },
+  {
+    "delayMs": 700,
+    "event": "transcript",
+    "data": {
+      "capture_id": "cap_01JDX0000000000000000000",
+      "role": "user",
+      "text": "Is the left side",
+      "final": false,
+      "ts": "2026-11-28T05:00:03Z"
+    }
+  },
+  {
+    "delayMs": 500,
+    "event": "transcript",
+    "data": {
+      "capture_id": "cap_01JDX0000000000000000000",
+      "role": "user",
+      "text": "Is the left side blocked?",
+      "final": true,
+      "ts": "2026-11-28T05:00:04Z"
+    }
+  },
+  {
+    "delayMs": 600,
+    "event": "transcript",
+    "data": {
+      "capture_id": "cap_01JDX0000000000000000000",
+      "role": "assistant",
+      "text": "A pillar is on the left. Step two paces right to pass safely.",
+      "final": true,
+      "ts": "2026-11-28T05:00:05Z"
+    }
+  },
+  {
+    "delayMs": 1200,
+    "event": "device",
+    "data": {
+      "online": false,
+      "reason": "telemetry_timeout"
+    }
+  }
+]

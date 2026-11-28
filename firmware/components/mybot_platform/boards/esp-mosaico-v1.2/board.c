@@ -7,6 +7,7 @@
 #include "announcement/embedded_pcm_prompt.h"
 #include "network/wifi_control.h"
 #include "usb/mosaico_usb_audio.h"
+#include "audio/nav_audio_out.h"
 #include "esp_log.h"
 
 const mybot_audio_capture_ops_t *mybot_mosaico_audio_capture_ops(void);
@@ -42,6 +43,8 @@ static int prepare(void) {
         return 0;
     if (mosaico_hardware_init() < 0)
         return -1;
+    if (nav_audio_out_start() < 0) /* Tier 1 beeps must work before Wi-Fi/SDK */
+        ESP_LOGE("mosaico", "event=nav_audio result=unavailable");
     if (mosaico_usb_console_init() != 0)
         ESP_LOGW("mosaico", "event=usb_console result=unavailable");
     s_lcd = mybot_mosaico_lcd_ops();

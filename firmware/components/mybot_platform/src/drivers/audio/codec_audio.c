@@ -275,6 +275,10 @@ static int ensure_tx_locked(void) {
     s_audio.tx_enabled = true;
     return 0;
 }
+static mybot_playback_mixer_fn s_playback_mixer;
+void mybot_codec_audio_set_playback_mixer(mybot_playback_mixer_fn mixer) {
+    __atomic_store_n(&s_playback_mixer, mixer, __ATOMIC_RELEASE);
+}
 static esp_err_t playback_write_i2s(void *opaque, const int16_t *pcm, size_t frames,
                                     size_t *written_frames, uint32_t timeout_ms) {
     audio_stream_context_t *context = opaque;
@@ -284,6 +288,9 @@ static esp_err_t playback_write_i2s(void *opaque, const int16_t *pcm, size_t fra
     for (size_t frame = 0; frame < frames; ++frame)
         for (unsigned slot = 0; slot < AUDIO_BUS_SLOTS; ++slot)
             context->scratch[frame * AUDIO_BUS_SLOTS + slot] = pcm[frame];
+    mybot_playback_mixer_fn mixer = __atomic_load_n(&s_playback_mixer, __ATOMIC_ACQUIRE);
+    if (mixer)
+        mixer(context->scratch, frames, AUDIO_BUS_SLOTS);
     size_t bytes = 0;
     esp_err_t result =
         i2s_channel_write(s_audio.tx_channel, context->scratch,

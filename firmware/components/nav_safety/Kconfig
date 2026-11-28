@@ -1,0 +1,33 @@
+menu "Navigation safety"
+
+    config NAV_I2S_DMA_DESC_NUM
+        int "Speaker I2S DMA descriptors (240 frames = 15 ms each)"
+        range 2 8
+        default 6
+        help
+            Bounds Tier 1 beep latency: beeps are mixed right before DMA, so the
+            worst-case delay is about 15 ms per descriptor. mybot ships 6 (90 ms).
+            Tier 1 needs < 50 ms total, so try 3 (45 ms) on hardware and check for
+            playback underruns (driver_timeouts / rebuffer_events in the log).
+
+    config NAV_US_TRIG_GPIO
+        int "Ultrasonic TRIG GPIO"
+        default 10
+        help
+            Right header H1 pin 8 (CONTRACTS.md 1.2). Fallback: 38.
+
+    config NAV_US_ECHO_GPIO
+        int "Ultrasonic ECHO GPIO"
+        default 11
+        help
+            Right header H1 pin 6. Fallback: 5. 3.3 V max: a 5 V HC-SR04 needs a
+            1k/2k divider on ECHO.
+
+    config NAV_US_CAL_OFFSET_CM
+        int "Ultrasonic calibration offset (cm, added to every reading)"
+        range -50 50
+        default 0
+        help
+            Set from the bench check at 50/100/150 cm (issue #7).
+
+endmenu

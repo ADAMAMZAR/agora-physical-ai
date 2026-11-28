@@ -1,0 +1,14 @@
+# Copy this file to firmware/sdkconfig.defaults.local and fill in real values.
+# sdkconfig.defaults.local is gitignored; never commit real keys to git (see CONTRACTS.md §6).
+
+# Agent Studio server base URL (use https://botstation.agora.io/api for Agent Studio, or our backend URL in mode C).
+CONFIG_MYBOT_SERVER_BASE="https://botstation.agora.io/api"
+
+# FastAPI backend base URL reachable by the device (e.g. HTTPS tunnel URL).
+CONFIG_NAV_BACKEND_URL="https://your-backend.example.com"
+
+# Shared device key sent as X-Device-Key on POST /api/v1/sessions/start (must match DEVICE_SHARED_KEY in .env).
+CONFIG_NAV_DEVICE_KEY="replace-with-device-shared-key"
+
+# Fixed HMAC-SHA256 key used to derive the stable device_id from the STA MAC address.
+CONFIG_NAV_DEVICE_ID_KEY="replace-with-device-id-hmac-key"

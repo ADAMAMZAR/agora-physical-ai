@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     vision_api_key: str = ""
     vision_model: str = ""
+    vision_api_base: str = "https://api.openai.com/v1"
     vision_timeout_ms: int = 3000
 
     llm_proxy_secret: str = ""

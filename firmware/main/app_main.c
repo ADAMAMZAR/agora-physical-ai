@@ -14,6 +14,7 @@
 #include "mybot_platform/board.h"
 #include "mybot_platform/factory_reset.h"
 #include "mybot_platform/network.h"
+#include "nav_link.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #if CONFIG_MYBOT_DEBUG_RESOURCE_MONITOR
@@ -138,6 +139,7 @@ void app_main(void) {
                      (esp_timer_get_time() - network_started_us) / 1000);
             break;
         }
+        (void)nav_link_start(config.device_id, app_description->version); /* idempotent */
         int64_t mybot_started_us = esp_timer_get_time();
         ESP_LOGI(TAG, "event=control state=starting_mybot network_elapsed_ms=%" PRId64,
                  (mybot_started_us - network_started_us) / 1000);

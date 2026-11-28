@@ -1,0 +1,17 @@
+menu "Nav backend link"
+
+config NAV_BACKEND_URL
+    string "Backend base URL"
+    default ""
+    help
+        e.g. https://nav.example.com (no trailing slash). Empty disables the backend
+        link; Tier 1 never depends on it. Keep real values in a gitignored
+        sdkconfig.nav.local appended to SDKCONFIG_DEFAULTS.
+
+config NAV_DEVICE_KEY
+    string "Device key (X-Device-Key)"
+    default ""
+    help
+        Shared per-device secret for POST /api/v1/sessions/start. Never commit it.
+
+endmenu

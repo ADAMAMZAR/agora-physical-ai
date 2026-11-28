@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "INVALID_SESSION",
+    "message": "Session token is missing, expired, or unknown."
+  }
+}

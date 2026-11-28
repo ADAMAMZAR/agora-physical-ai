@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "FRAME_TOO_LARGE",
+    "message": "Uploaded JPEG frame exceeds the 80 KB limit."
+  }
+}

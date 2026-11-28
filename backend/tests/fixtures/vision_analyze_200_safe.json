@@ -1,0 +1,8 @@
+{
+  "capture_id": "cap_01JDX0000000000000000001",
+  "is_safe": true,
+  "hazard_type": "none",
+  "spoken_summary": "Path ahead is clear for three meters. Continue forward.",
+  "suggested_direction": "forward",
+  "latency_ms": 1050
+}

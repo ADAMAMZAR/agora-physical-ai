@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "COOLDOWN_ACTIVE",
+    "message": "Tier 2 analysis cooldown is active; wait before retrying."
+  },
+  "retry_after_ms": 2800
+}

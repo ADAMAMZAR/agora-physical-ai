@@ -1,0 +1,8 @@
+{
+  "ts_ms": 123456,
+  "distance_cm": 87,
+  "zone": "hazard",
+  "state": "IDLE",
+  "agent": "none",
+  "rssi": -61
+}

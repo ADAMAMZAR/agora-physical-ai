@@ -1,0 +1,30 @@
+{
+  "session_id": "ses_01JDX0000000000000000000",
+  "device_id": "ESP32S31-0123456789ABCDEF01234567",
+  "online": true,
+  "distance_cm": 87,
+  "zone": "hazard",
+  "state": "IDLE",
+  "agent": "none",
+  "last_capture": {
+    "capture_id": "cap_01JDX0000000000000000000",
+    "image_url": "/api/v1/captures/cap_01JDX0000000000000000000.jpg",
+    "distance_cm": 87,
+    "trigger": "dwell",
+    "is_safe": false,
+    "hazard_type": "wet_floor_sign",
+    "suggested_direction": "right",
+    "spoken_summary": "Wet floor sign one meter ahead. Clear path two steps to your right.",
+    "latency_ms": 1240,
+    "created_at": "2026-11-28T05:00:00Z"
+  },
+  "transcript": [
+    {
+      "capture_id": "cap_01JDX0000000000000000000",
+      "role": "assistant",
+      "text": "Wet floor sign one meter ahead. Clear path two steps to your right.",
+      "final": true,
+      "ts": "2026-11-28T05:00:01Z"
+    }
+  ]
+}

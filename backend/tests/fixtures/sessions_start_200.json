@@ -1,0 +1,9 @@
+{
+  "session_id": "ses_01JDX0000000000000000000",
+  "session_token": "tok_example_session_bearer",
+  "expires_in": 86400,
+  "config": {
+    "tier2_cooldown_ms": 5000,
+    "qa_window_ms": 10000
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VISION_TIMEOUT",
+    "message": "Vision model timed out after 3000 ms."
+  },
+  "capture_id": "cap_01JDX0000000000000000002",
+  "is_safe": false,
+  "hazard_type": "other",
+  "spoken_summary": "I could not see clearly. Please scan again.",
+  "suggested_direction": "stop",
+  "latency_ms": 3000
+}

@@ -1,0 +1,8 @@
+{
+  "capture_id": "cap_01JDX0000000000000000000",
+  "is_safe": false,
+  "hazard_type": "wet_floor_sign",
+  "spoken_summary": "Wet floor sign one meter ahead. Clear path two steps to your right.",
+  "suggested_direction": "right",
+  "latency_ms": 1240
+}

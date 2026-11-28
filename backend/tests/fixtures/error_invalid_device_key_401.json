@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "INVALID_DEVICE_KEY",
+    "message": "Missing or invalid X-Device-Key header."
+  }
+}

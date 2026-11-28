@@ -36,3 +36,6 @@ __pycache__/
 *.orig
 *.rej
 /skills/
+
+# Local secrets (backend URL, device key)
+sdkconfig.*.local

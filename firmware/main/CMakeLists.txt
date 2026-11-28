@@ -20,6 +20,7 @@ idf_component_register(
     REQUIRES
         mybot_sdk
         mybot_platform
+        nav_link
         agora_rtc
         aosl
         nvs_flash

@@ -5,6 +5,7 @@
 #include "mosaico_hardware.h"
 #include "audio/codec_audio.h"
 #include "audio/mosaico_codec_audio.h"
+#include "audio/nav_audio_out.h"
 #include "driver/i2s_std.h"
 #include "esp_codec_dev_defaults.h"
 #include "es8311_codec.h"
@@ -16,7 +17,7 @@
 
 static int initialize_i2s(i2s_chan_handle_t *tx_channel, i2s_chan_handle_t *rx_channel) {
     i2s_chan_config_t channel = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
-    channel.dma_desc_num = 6;
+    channel.dma_desc_num = CONFIG_NAV_I2S_DMA_DESC_NUM; /* x240 frames = 15 ms each */
     channel.dma_frame_num = 240;
     channel.auto_clear_after_cb = true;
     if (i2s_new_channel(&channel, tx_channel, rx_channel) != ESP_OK)
@@ -90,7 +91,7 @@ const mybot_audio_capture_ops_t *mybot_mosaico_audio_capture_ops(void) {
     return mybot_codec_audio_capture_ops();
 }
 const mybot_audio_playback_ops_t *mybot_mosaico_audio_playback_ops(void) {
-    return mybot_codec_audio_playback_ops();
+    return nav_audio_out_sdk_ops(); /* shared stream: Tier 1 beeps always mix in */
 }
 const mybot_audio_volume_ops_t *mybot_mosaico_audio_volume_ops(void) {
     return mybot_codec_audio_volume_ops();

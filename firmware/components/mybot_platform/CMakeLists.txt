@@ -110,6 +110,7 @@ idf_component_register(
         "src/services/network/wifi.cpp"
         "src/services/announcement/embedded_pcm_assets.c"
         "src/services/audio/pcm_playback_buffer.c"
+        "src/services/audio/nav_audio_out.c"
         ${MYBOT_PLATFORM_SOURCES}
         ${mybot_debug_sources}
     INCLUDE_DIRS "include"
@@ -131,6 +132,7 @@ idf_component_register(
         esp_timer
         lvgl
         esp_lvgl_port
+        nav_safety
         ${MYBOT_PLATFORM_REQUIRES}
     EMBED_FILES ${MYBOT_EMBEDDED_AUDIO_ASSETS}
     REQUIRED_IDF_TARGETS esp32s31

@@ -60,7 +60,7 @@ Firmware, Backend and Dashboard build against this file. To change it, open a PR
 - None of these pins conflict with the camera, codec, I2S, display, touch or UART0. The Espressif guide does not assign them to anything.
 - GPIO10/11 also have touch-sensor capability. Keep the touch peripheral off for these pins.
 - `5V_OUT` and `VCC_3V3` on the header are live only after the firmware drives GPIO60 low. The mybot soft-start already does this. **Power the sensor only after board power-up.**
-- Pin numbers live in **one** header, `main/board_pins.h`, as `#define US_TRIG_GPIO 10` and `#define US_ECHO_GPIO 11`. Nothing else hard-codes them.
+- Pin numbers and the calibration offset live in **one** place: Kconfig `NAV_US_TRIG_GPIO` (10), `NAV_US_ECHO_GPIO` (11), `NAV_US_CAL_OFFSET_CM` (0), in `firmware/components/nav_safety/Kconfig`. Nothing else hard-codes them.
 
 ### 1.3 ⚠️ 3.3 V logic warning
 
